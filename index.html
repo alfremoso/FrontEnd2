@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InacapVacations - INACAP Maipú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner container">
+      <div class="header-left">
+        <img src="img/Logo2.png" alt="INACAP" class="header-logo">
+        <div class="header-title">
+          <h1>InacapVacations</h1>
+          <span class="header-subtitle">Sede Maipú</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline" id="btnResetData" title="Reiniciar datos de ejemplo" aria-label="Reiniciar datos de ejemplo">Reiniciar datos</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="toolbar">
+      <div class="toolbar-group">
+        <label for="saldoInicial">Saldo inicial (días):</label>
+        <input type="number" id="saldoInicial" value="15" min="1" max="60" class="input-number">
+        <button class="btn btn-sm btn-secondary" id="btnActualizarSaldo" aria-label="Actualizar saldo inicial">Actualizar</button>
+      </div>
+      <div class="toolbar-group">
+        <label for="filtroDepto">Departamento:</label>
+        <select id="filtroDepto" class="select-input">
+          <option value="todos">Todos</option>
+        </select>
+      </div>
+      <div class="toolbar-group toolbar-summary">
+        <span class="summary-item"><strong id="totalEmpleados">0</strong> empleados</span>
+        <span class="summary-item"><strong id="totalDiasTomados">0</strong> días tomados</span>
+        <span class="summary-item"><strong id="totalDiasPendientes">0</strong> días pendientes</span>
+      </div>
+    </section>
+
+    <section class="main-content">
+      <div class="panel panel-employees">
+        <div class="panel-header">
+          <h2>Empleados</h2>
+          <button class="btn btn-primary btn-sm" id="btnNuevoEmpleado" aria-label="Agregar nuevo empleado">+ Nuevo</button>
+        </div>
+        <div class="panel-body" id="listaEmpleados" aria-live="polite" aria-atomic="false">
+          <div class="empty-state">Cargando empleados...</div>
+        </div>
+      </div>
+
+      <div class="panel panel-detail">
+        <div class="panel-header">
+          <h2 id="detailTitle">Selecciona un empleado</h2>
+        </div>
+        <div class="panel-body" id="detailBody" aria-live="polite" aria-atomic="true">
+          <div class="empty-state">Haz clic en un empleado de la lista para ver su detalle y gestionar sus vacaciones.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-header">
+        <h2>Distribución de Vacaciones por Período</h2>
+        <div class="chart-controls">
+          <label for="chartYear">Año:</label>
+          <select id="chartYear" class="select-input"></select>
+          <label for="chartDepto">Departamento:</label>
+          <select id="chartDepto" class="select-input">
+            <option value="todos">Todos</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body chart-body">
+        <canvas id="vacChart" role="img" aria-label="Gráfico de distribución de vacaciones por período"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 INACAP Maipú — Todos los derechos reservados</p>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="modalEmpleado" role="dialog" aria-modal="true" aria-labelledby="modalEmpleadoTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalEmpleadoTitle">Nuevo Empleado</h3>
+        <button class="modal-close" id="modalEmpleadoClose" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formEmpleado" autocomplete="off" novalidate>
+          <input type="hidden" id="empId">
+          <div class="form-group">
+            <label for="empNombre">Nombre completo</label>
+            <input type="text" id="empNombre" required placeholder="Ej: Benjamín Pérez" class="input-text" minlength="5" maxlength="80" pattern="[A-Za-záéíóúÁÉÍÓÚñÑüÜ\s]+">
+            <span class="error-msg" id="empNombreError"></span>
+          </div>
+          <div class="form-group">
+            <label for="empDepto">Departamento</label>
+            <select id="empDepto" required class="select-input"></select>
+          </div>
+          <div class="form-group">
+            <label for="empSaldo">Saldo inicial (días)</label>
+            <input type="number" id="empSaldo" min="1" max="60" class="input-number">
+            <span class="error-msg" id="empSaldoError"></span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnGuardarEmpleado">Guardar</button>
+            <button type="button" class="btn btn-secondary" id="btnCancelarEmpleado">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalVacacion" role="dialog" aria-modal="true" aria-labelledby="modalVacacionTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalVacacionTitle">Solicitar Vacaciones</h3>
+        <button class="modal-close" id="modalVacacionClose" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formVacacion" autocomplete="off" novalidate>
+          <input type="hidden" id="vacEmpId">
+          <p class="vacacion-info" id="vacacionInfo"></p>
+          <div class="form-group">
+            <label for="vacInicio">Fecha inicio</label>
+            <input type="date" id="vacInicio" required class="input-text">
+            <span class="error-msg" id="vacInicioError"></span>
+          </div>
+          <div class="form-group">
+            <label for="vacTermino">Fecha término</label>
+            <input type="date" id="vacTermino" required class="input-text">
+            <span class="error-msg" id="vacTerminoError"></span>
+          </div>
+          <div class="form-group">
+            <label>Días hábiles solicitados:</label>
+            <span class="dias-calc" id="vacDiasCalculados">0</span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnGuardarVacacion">Solicitar</button>
+            <button type="button" class="btn btn-secondary" id="btnCancelarVacacion">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalConfirm" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle" aria-describedby="modalConfirmMsg">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="modalConfirmTitle">Confirmar</h3>
+        <button class="modal-close" id="modalConfirmClose" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalConfirmMsg">¿Estás seguro?</p>
+        <div class="form-actions">
+          <button class="btn btn-danger" id="modalConfirmOk">Sí, eliminar</button>
+          <button class="btn btn-secondary" id="modalConfirmCancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
